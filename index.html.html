@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ডায়াবেটিস ঝুঁকি নির্ণয় — ডাঃ নাফিয়া ইসলাম</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+
+<style>
+  :root{
+    --bg:#FAF7F1; --surface:#FFFFFF; --ink:#1C2B26; --ink-soft:#5B6B65;
+    --primary:#1F6F54; --accent:#C68A2E; --line:#E7E1D4; --muted:#8A968F;
+    --track:#EFEAE0; --faint:#F3EFE6; --dim:#B4AC9A;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:'Noto Sans Bengali','Inter',sans-serif;
+    min-height:100vh; display:flex; justify-content:center; padding:24px 16px;
+  }
+  h1,h2,h3{ font-family:'Noto Serif Bengali',serif; margin:0; }
+  .wrap{ width:100%; max-width:440px; }
+  .header{ display:flex; align-items:center; gap:10px; margin-bottom:20px; padding:0 4px; }
+  .logo{
+    width:36px; height:36px; border-radius:50%; background:var(--primary);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .eyebrow{ font-size:11px; font-weight:600; letter-spacing:.02em; color:var(--accent); margin-bottom:2px; }
+  .title{ font-size:18px; font-weight:700; line-height:1.2; }
+  .subtitle{ font-size:11px; color:var(--muted); margin-top:2px; }
+
+  .card{
+    background:var(--surface); border:1px solid var(--line); border-radius:16px;
+    box-shadow:0 1px 2px rgba(28,43,38,.04), 0 8px 24px -12px rgba(28,43,38,.12);
+    overflow:hidden;
+  }
+  .progress-wrap{ padding:20px 24px 4px; }
+  .progress-row{ display:flex; justify-content:space-between; margin-bottom:8px; }
+  .progress-label{ font-size:12px; font-weight:500; color:var(--primary); }
+  .progress-step{ font-size:12px; color:var(--muted); }
+  .progress-track{ height:6px; border-radius:99px; background:var(--track); overflow:hidden; }
+  .progress-fill{ height:100%; border-radius:99px; background:var(--primary); transition:width .4s cubic-bezier(.4,0,.2,1); }
+
+  .step-body{ padding:20px 24px 24px; min-height:280px; display:flex; flex-direction:column; }
+  .q-title{ font-size:17px; font-weight:600; margin-bottom:16px; }
+  .q-hint{ font-size:12px; color:var(--muted); margin:-12px 0 16px; line-height:1.6; }
+  .bmi-hint{ font-size:12px; color:var(--primary); margin-top:12px; }
+
+  .field-row{ display:flex; gap:12px; margin-bottom:12px; }
+  .field{ flex:1; }
+  .field label{ display:block; font-size:12px; margin-bottom:6px; color:var(--muted); }
+  .field-box{
+    display:flex; align-items:center; border:2px solid var(--line); border-radius:12px;
+    background:#fff; transition:border-color .15s;
+  }
+  .field-box.focused{ border-color:var(--primary); }
+  .field-box input{
+    width:100%; border:none; outline:none; background:transparent;
+    padding:12px 14px; font-size:16px; font-family:inherit; color:var(--ink);
+  }
+  .field-box span{ padding-right:14px; font-size:13px; color:var(--muted); white-space:nowrap; }
+
+  .option{
+    width:100%; text-align:right; direction:rtl; border:2px solid var(--line); border-radius:12px;
+    background:#fff; padding:14px 16px; font-size:15px; font-family:inherit; color:var(--ink);
+    cursor:pointer; margin-bottom:10px; transition:all .15s; display:block;
+  }
+  .option:hover{ border-color:var(--primary); }
+  .option.selected{ border-color:var(--primary); background:#EAF5EE; }
+  .option:active{ transform:scale(.99); }
+
+  .nav-row{ display:flex; align-items:center; gap:12px; margin-top:24px; }
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    border:none; border-radius:12px; font-family:inherit; font-size:14px; cursor:pointer;
+    padding:11px 18px; transition:all .15s;
+  }
+  .btn-back{ background:transparent; color:var(--ink-soft); }
+  .btn-back:hover{ background:var(--faint); }
+  .btn-next{ flex:1; background:var(--primary); color:var(--bg); font-weight:500; }
+  .btn-next:disabled{ background:#CFE3D8; cursor:not-allowed; }
+  .btn-reset{
+    width:100%; margin-top:20px; padding:11px 18px; border-radius:12px; font-size:14px;
+    background:transparent; border:2px solid var(--line); color:var(--ink-soft); cursor:pointer;
+    font-family:inherit; display:flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .btn-reset:hover{ border-color:var(--primary); color:var(--primary); }
+
+  .result-body{ padding:28px 24px 24px; }
+  .gauge-wrap{ display:flex; flex-direction:column; align-items:center; position:relative; }
+  .gauge-center{ position:absolute; top:52px; display:flex; flex-direction:column; align-items:center; }
+  .gauge-num{ font-family:'Noto Serif Bengali',serif; font-size:36px; font-weight:700; }
+  .gauge-max{ font-size:12px; color:var(--muted); }
+  .pill{ margin-top:12px; padding:6px 14px; border-radius:99px; font-size:14px; font-weight:600; }
+  .cat-note{ font-size:12px; color:var(--muted); margin-top:8px; text-align:center; }
+
+  .divider{ border-top:1px solid var(--line); margin-top:24px; padding-top:20px; }
+  .section-label{ font-size:12px; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); margin-bottom:12px; }
+  .row-item{ display:flex; justify-content:space-between; align-items:center; font-size:14px; padding:8px 12px; border-radius:8px; margin-bottom:2px; }
+  .row-item .k{ color:var(--ink-soft); }
+  .row-item .v{ font-weight:500; }
+
+  .advice-box{ margin-top:20px; border-radius:12px; padding:16px; }
+  .advice-title{ font-size:14px; font-weight:600; margin-bottom:10px; }
+  .advice-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+  .advice-list li{ font-size:14px; display:flex; align-items:flex-start; gap:8px; color:var(--ink); }
+  .advice-list li:before{ content:''; width:4px; height:4px; border-radius:50%; background:currentColor; margin-top:8px; flex-shrink:0; }
+
+  .disclaimer{ font-size:11px; color:var(--muted); margin-top:16px; line-height:1.6; }
+  .footer-note{ text-align:center; font-size:10px; color:var(--dim); margin-top:16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useMemo } = React;
+const MAX_SCORE = 145;
+const STEP_TITLES = ["বয়স","লিঙ্গ","উচ্চতা ও ওজন","কোমরের মাপ","শারীরিক পরিশ্রম","পারিবারিক ইতিহাস","রক্তচাপ","রক্তে সুগার"];
+
+// ---------- scoring ----------
+function scoreAge(age){
+  if(age<25) return {pts:0,label:"২৫-এর নিচে"};
+  if(age<=34) return {pts:0,label:"২৫-৩৪"};
+  if(age<=44) return {pts:5,label:"৩৫-৪৪"};
+  if(age<=54) return {pts:10,label:"৪৫-৫৪"};
+  if(age<=64) return {pts:15,label:"৫৫-৬৪"};
+  return {pts:15,label:"৬৫+"};
+}
+function scoreGender(g){ return g==="male" ? {pts:5,label:"পুরুষ"} : {pts:0,label:"নারী"}; }
+function computeBmi(cm,kg){ const m=cm/100; return kg/(m*m); }
+function scoreBmi(bmi){
+  if(bmi<18.5) return {pts:0,label:"কম ওজন"};
+  if(bmi<23) return {pts:0,label:"স্বাভাবিক"};
+  if(bmi<27.5) return {pts:15,label:"অতিরিক্ত ওজন"};
+  return {pts:25,label:"স্থূল (Obese)"};
+}
+function scoreWaist(cm,gender){
+  const th = gender==="male" ? 90 : 80;
+  if(cm<th) return {pts:0,label:"স্বাভাবিক সীমায়"};
+  if(cm<th+10) return {pts:15,label:"সীমা অতিক্রম করেছে"};
+  return {pts:25,label:"সীমার অনেক উপরে"};
+}
+function scoreActivity(v){
+  if(v==="high") return {pts:0,label:"সপ্তাহে ৪+ ঘণ্টা"};
+  if(v==="mid") return {pts:5,label:"সপ্তাহে ১-৩ ঘণ্টা"};
+  return {pts:15,label:"প্রায় করি না"};
+}
+function scoreFamily(v){
+  if(v==="none") return {pts:0,label:"কারো নেই"};
+  if(v==="extended") return {pts:10,label:"দাদা/দাদী/নানা/নানী/চাচা/মামা/খালা"};
+  if(v==="immediate") return {pts:20,label:"বাবা/মা/ভাই/বোন"};
+  return {pts:30,label:"বাবা ও মা দুইজনেরই"};
+}
+function scoreBp(v){
+  if(v==="no") return {pts:0,label:"নেই"};
+  if(v==="yes") return {pts:10,label:"উচ্চ রক্তচাপ আছে"};
+  return {pts:15,label:"ঔষধ খাই"};
+}
+function scoreSugar(v){ return v==="yes" ? {pts:15,label:"হ্যাঁ"} : {pts:0,label:"না / জানি না"}; }
+
+function riskCategory(total){
+  if(total<25) return {key:"low",label:"নিরাপদ অঞ্চল",color:"#2F8F5B",soft:"#EAF5EE",
+    note:"🟢 চমৎকার! এই অভ্যাসগুলো ধরে রাখুন",
+    advice:["প্রতি ১২ মাসে একবার ডাঃ নাফিয়ার কাছে রুটিন চেকআপে আসুন","এখনকার খাদ্যাভ্যাস ও চলাফেরার রুটিনটাই বজায় রাখুন","ওজন বর্তমান সীমার মধ্যেই ধরে রাখার চেষ্টা করুন"]};
+  if(total<50) return {key:"mod",label:"সতর্ক অঞ্চল",color:"#C68A2E",soft:"#FAF1DF",
+    note:"🟡 এখন থেকেই একটু সচেতন হওয়া দরকার",
+    advice:["সপ্তাহে ৫ দিন, দিনে ৩০ মিনিট হাঁটার একটা রুটিন বানিয়ে ফেলুন","প্রতি বেলার প্লেটের অন্তত অর্ধেক অংশ সবজি দিয়ে ভরান","বছরে একবার ফাস্টিং ব্লাড সুগার টেস্ট করিয়ে নিন"]};
+  if(total<80) return {key:"high",label:"ঝুঁকিপূর্ণ অঞ্চল",color:"#D9722A",soft:"#FBEAE0",
+    note:"🟠 এই ফলাফলটা এড়িয়ে যাবেন না",
+    advice:["শীঘ্রই ডাঃ নাফিয়ার অ্যাপয়েন্টমেন্ট নিন, ফাস্টিং সুগার ও HbA1c পরীক্ষা জরুরি","হাঁটার সময়টা ধীরে ধীরে বাড়িয়ে ৪৫-৬০ মিনিটে নিয়ে যান","মিষ্টি ও পরিশোধিত শর্করা কমিয়ে আঁশযুক্ত খাবার বাড়ান","প্রতি ৬ মাস পরপর ফলোআপ টেস্ট করান"]};
+  return {key:"vhigh",label:"জরুরি অঞ্চল",color:"#C0392B",soft:"#F9E4E1",
+    note:"🔴 আজই একজন চিকিৎসকের সাথে কথা বলুন",
+    advice:["দেরি না করে সম্পূর্ণ স্ক্রিনিং করান: ফাস্টিং সুগার, HbA1c ও লিপিড প্রোফাইল","খাদ্যতালিকা ঠিক করতে ডাঃ নাফিয়া বা একজন পুষ্টিবিদের সাহায্য নিন","পরিবারের অন্য সদস্যদেরও পরীক্ষা করাতে বলুন, এটি বংশপরম্পরায় আসতে পারে"]};
+}
+
+function OptionButton({ selected, onClick, children }){
+  return (
+    <button className={"option" + (selected ? " selected" : "")} onClick={onClick}>
+      {children}
+    </button>
+  );
+}
+
+function NumField({ label, unit, value, onChange, placeholder }){
+  const [focused, setFocused] = useState(false);
+  return (
+    <div className="field">
+      <label dangerouslySetInnerHTML={{__html: label}} />
+      <div className={"field-box" + (focused ? " focused" : "")}>
+        <input
+          type="number"
+          inputMode="decimal"
+          value={value}
+          placeholder={placeholder}
+          onChange={(e) => onChange(e.target.value)}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+        />
+        {unit && <span>{unit}</span>}
+      </div>
+    </div>
+  );
+}
+
+function Gauge({ score, color }){
+  const r = 90, cx = 110, cy = 110;
+  const circumference = Math.PI * r;
+  const pct = Math.min(score / MAX_SCORE, 1);
+  const offset = circumference * (1 - pct);
+  return (
+    <div className="gauge-wrap">
+      <svg width="220" height="130" viewBox="0 0 220 120">
+        <path d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#EFEAE0" strokeWidth="16" strokeLinecap="round" />
+        <path
+          d="M 20 110 A 90 90 0 0 1 200 110"
+          fill="none"
+          stroke={color}
+          strokeWidth="16"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          style={{ transition: "stroke-dashoffset 900ms cubic-bezier(.4,0,.2,1), stroke 500ms" }}
+        />
+      </svg>
+      <div className="gauge-center">
+        <span className="gauge-num">{score}</span>
+        <span className="gauge-max">/ {MAX_SCORE}</span>
+      </div>
+    </div>
+  );
+}
+
+function App(){
+  const [step, setStep] = useState(0);
+  const [a, setA] = useState({
+    age:"", gender:"", heightFt:"", heightIn:"", weightKg:"", waist:"",
+    activity:"", family:"", bp:"", sugar:""
+  });
+  const set = (key) => (val) => setA((prev) => ({ ...prev, [key]: val }));
+
+  const heightCm = (a.heightFt !== "" || a.heightIn !== "")
+    ? Number(a.heightFt || 0) * 30.48 + Number(a.heightIn || 0) * 2.54
+    : null;
+  const bmi = (heightCm && a.weightKg !== "") ? computeBmi(heightCm, Number(a.weightKg)) : null;
+
+  const canProceed = useMemo(() => {
+    switch(step){
+      case 0: return Number(a.age) > 0 && Number(a.age) < 120;
+      case 1: return a.gender !== "";
+      case 2: return (a.heightFt !== "" || a.heightIn !== "") && a.weightKg !== "";
+      case 3: return a.waist !== "";
+      case 4: return a.activity !== "";
+      case 5: return a.family !== "";
+      case 6: return a.bp !== "";
+      case 7: return a.sugar !== "";
+      default: return true;
+    }
+  }, [step, a]);
+
+  const totalSteps = STEP_TITLES.length;
+
+  const result = useMemo(() => {
+    if(step < totalSteps) return null;
+    const ageR = scoreAge(Number(a.age));
+    const genderR = scoreGender(a.gender);
+    const bmiR = scoreBmi(bmi);
+    const waistR = scoreWaist(Number(a.waist), a.gender);
+    const actR = scoreActivity(a.activity);
+    const famR = scoreFamily(a.family);
+    const bpR = scoreBp(a.bp);
+    const sugarR = scoreSugar(a.sugar);
+    const total = ageR.pts+genderR.pts+bmiR.pts+waistR.pts+actR.pts+famR.pts+bpR.pts+sugarR.pts;
+    const rows = [
+      { label:"বয়স", val: ageR },
+      { label:"লিঙ্গ", val: genderR },
+      { label:"BMI", val: { pts:bmiR.pts, label: `${bmi.toFixed(1)} (${bmiR.label})` } },
+      { label:"কোমরের মাপ", val: { pts:waistR.pts, label: `${a.waist} সেমি` } },
+      { label:"শারীরিক পরিশ্রম", val: actR },
+      { label:"পারিবারিক ইতিহাস", val: famR },
+      { label:"উচ্চ রক্তচাপ", val: bpR },
+      { label:"রক্তে সুগার বেশি", val: sugarR },
+    ];
+    return { total, rows, category: riskCategory(total) };
+  }, [step, a, bmi]);
+
+  const reset = () => {
+    setStep(0);
+    setA({ age:"", gender:"", heightFt:"", heightIn:"", weightKg:"", waist:"", activity:"", family:"", bp:"", sugar:"" });
+  };
+
+  return (
+    <div className="wrap">
+      <div className="header">
+        <div className="logo">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FAF7F1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/>
+            <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/>
+            <circle cx="20" cy="10" r="2"/>
+          </svg>
+        </div>
+        <div>
+          <div className="eyebrow">ডাঃ নাফিয়া ইসলাম</div>
+          <h1 className="title">ডায়াবেটিস ঝুঁকি নির্ণয়</h1>
+          <div className="subtitle">WHO, ADA, IDF-এর মানদণ্ড মেনে তৈরি একটি প্রাথমিক স্ক্রিনিং টুল</div>
+        </div>
+      </div>
+
+      <div className="card">
+        {step < totalSteps ? (
+          <React.Fragment>
+            <div className="progress-wrap">
+              <div className="progress-row">
+                <span className="progress-label">প্রশ্ন {step+1} / {totalSteps}</span>
+                <span className="progress-step">{STEP_TITLES[step]}</span>
+              </div>
+              <div className="progress-track">
+                <div className="progress-fill" style={{ width: `${((step+1)/totalSteps)*100}%` }} />
+              </div>
+            </div>
+
+            <div className="step-body">
+              <div style={{flex:1}}>
+                {step===0 && (
+                  <React.Fragment>
+                    <h2 className="q-title">আপনার বয়স কত?</h2>
+                    <NumField label="বয়স (বছর)" unit="বছর" value={a.age} onChange={set("age")} placeholder="যেমন: ৩৪" />
+                  </React.Fragment>
+                )}
+                {step===1 && (
+                  <React.Fragment>
+                    <h2 className="q-title">আপনার লিঙ্গ</h2>
+                    <OptionButton selected={a.gender==="male"} onClick={() => set("gender")("male")}>পুরুষ</OptionButton>
+                    <OptionButton selected={a.gender==="female"} onClick={() => set("gender")("female")}>নারী</OptionButton>
+                  </React.Fragment>
+                )}
+                {step===2 && (
+                  <React.Fragment>
+                    <h2 className="q-title" style={{marginBottom:6}}>উচ্চতা ও ওজন</h2>
+                    <p className="q-hint">এখান থেকে আপনার BMI মাপা হবে (দক্ষিণ এশীয় মানদণ্ড)</p>
+                    <div className="field-row">
+                      <NumField label="উচ্চতা" unit="ফিট" value={a.heightFt} onChange={set("heightFt")} placeholder="৫" />
+                      <NumField label="&nbsp;" unit="ইঞ্চি" value={a.heightIn} onChange={set("heightIn")} placeholder="১১" />
+                    </div>
+                    <NumField label="ওজন" unit="কেজি" value={a.weightKg} onChange={set("weightKg")} placeholder="৭৬" />
+                    {bmi && <p className="bmi-hint">আপনার BMI: <b>{bmi.toFixed(1)}</b> ({scoreBmi(bmi).label})</p>}
+                  </React.Fragment>
+                )}
+                {step===3 && (
+                  <React.Fragment>
+                    <h2 className="q-title" style={{marginBottom:6}}>আপনার কোমরের মাপ</h2>
+                    <p className="q-hint">নাভির সমান্তরালে ফিতা জড়ান, স্বাভাবিকভাবে নিঃশ্বাস ছেড়ে মাপ নিন। দক্ষিণ এশীয় পুরুষদের জন্য ৯০ সেমি ও নারীদের জন্য ৮০ সেমি ঝুঁকিসীমা (IDF)।</p>
+                    <NumField label="কোমরের মাপ" unit="সেমি" value={a.waist} onChange={set("waist")} placeholder="৯৬" />
+                  </React.Fragment>
+                )}
+                {step===4 && (
+                  <React.Fragment>
+                    <h2 className="q-title">আপনি কি নিয়মিত শারীরিক পরিশ্রম বা ব্যায়াম করেন?</h2>
+                    <OptionButton selected={a.activity==="high"} onClick={() => set("activity")("high")}>সপ্তাহে ৪ ঘণ্টার বেশি</OptionButton>
+                    <OptionButton selected={a.activity==="mid"} onClick={() => set("activity")("mid")}>সপ্তাহে ১-৩ ঘণ্টা</OptionButton>
+                    <OptionButton selected={a.activity==="low"} onClick={() => set("activity")("low")}>প্রায় কোনো ব্যায়াম করি না</OptionButton>
+                  </React.Fragment>
+                )}
+                {step===5 && (
+                  <React.Fragment>
+                    <h2 className="q-title">আপনার পরিবারে কি কারো ডায়াবেটিস আছে?</h2>
+                    <OptionButton selected={a.family==="none"} onClick={() => set("family")("none")}>না, কারো নেই</OptionButton>
+                    <OptionButton selected={a.family==="extended"} onClick={() => set("family")("extended")}>দাদা/দাদী/নানা/নানী/চাচা/মামা/খালা</OptionButton>
+                    <OptionButton selected={a.family==="immediate"} onClick={() => set("family")("immediate")}>বাবা/মা/ভাই/বোন</OptionButton>
+                    <OptionButton selected={a.family==="both"} onClick={() => set("family")("both")}>বাবা ও মা দুইজনেরই</OptionButton>
+                  </React.Fragment>
+                )}
+                {step===6 && (
+                  <React.Fragment>
+                    <h2 className="q-title">আপনার কি উচ্চ রক্তচাপ আছে বা রক্তচাপের ওষুধ খান?</h2>
+                    <OptionButton selected={a.bp==="no"} onClick={() => set("bp")("no")}>না</OptionButton>
+                    <OptionButton selected={a.bp==="yes"} onClick={() => set("bp")("yes")}>হ্যাঁ, উচ্চ রক্তচাপ আছে</OptionButton>
+                    <OptionButton selected={a.bp==="med"} onClick={() => set("bp")("med")}>হ্যাঁ, উচ্চ রক্তচাপের ঔষধ খাই</OptionButton>
+                  </React.Fragment>
+                )}
+                {step===7 && (
+                  <React.Fragment>
+                    <h2 className="q-title" style={{marginBottom:6}}>আপনার রক্তে কি কখনো সুগার বেশি পাওয়া গেছে?</h2>
+                    <p className="q-hint">গর্ভকালীন ডায়াবেটিস (gestational diabetes) সহ</p>
+                    <OptionButton selected={a.sugar==="no"} onClick={() => set("sugar")("no")}>না / জানি না</OptionButton>
+                    <OptionButton selected={a.sugar==="yes"} onClick={() => set("sugar")("yes")}>হ্যাঁ</OptionButton>
+                  </React.Fragment>
+                )}
+              </div>
+
+              <div className="nav-row">
+                {step>0 && <button className="btn btn-back" onClick={() => setStep(s=>s-1)}>← পেছনে</button>}
+                <button className="btn btn-next" disabled={!canProceed} onClick={() => setStep(s=>s+1)}>
+                  {step===totalSteps-1 ? "ফলাফল দেখুন" : "পরবর্তী"} →
+                </button>
+              </div>
+            </div>
+          </React.Fragment>
+        ) : (
+          <div className="result-body">
+            <Gauge score={result.total} color={result.category.color} />
+            <div style={{display:"flex", flexDirection:"column", alignItems:"center"}}>
+              <div className="pill" style={{ background: result.category.soft, color: result.category.color }}>
+                {result.category.label}
+              </div>
+              <p className="cat-note">{result.category.note}</p>
+            </div>
+
+            <div className="divider">
+              <div className="section-label">আপনার স্বাস্থ্য প্রোফাইল</div>
+              {result.rows.map(r => (
+                <div key={r.label} className="row-item" style={{ background: r.val.pts===0 ? "transparent" : "#FBF7EE" }}>
+                  <span className="k">{r.val.pts===0 ? "✅" : "⚠️"} {r.label}</span>
+                  <span className="v">{r.val.label}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="advice-box" style={{ background: result.category.soft }}>
+              <div className="advice-title" style={{ color: result.category.color }}>ডাঃ নাফিয়ার পরামর্শ</div>
+              <ul className="advice-list">
+                {result.category.advice.map((adv, i) => <li key={i}>{adv}</li>)}
+              </ul>
+            </div>
+
+            <p className="disclaimer">এই ফলাফলটি একটি প্রাথমিক ধারণা মাত্র, কোনো চূড়ান্ত রোগনির্ণয় নয়। সঠিক অবস্থা জানতে ডাঃ নাফিয়া ইসলাম বা আপনার পরিচিত চিকিৎসকের সাথে সরাসরি কথা বলুন।</p>
+
+            <button className="btn-reset" onClick={reset}>↺ আবার শুরু করুন</button>
+          </div>
+        )}
+      </div>
+
+      <div className="footer-note">WHO, ADA, IDF, FINDRISC ও IDRS-এর প্রকাশিত মানদণ্ড অনুসরণ করে তৈরি একটি স্বতন্ত্র স্ক্রিনিং মডেল</div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>
